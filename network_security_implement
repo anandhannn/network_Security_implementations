@@ -1,0 +1,101 @@
+                           Network Security Implementation Report
+
+
+
+1. Objective
+
+ The main objective of this implementation is to improve network security by deploying an open-source Intrusion Detection and Prevention System (IDS/IPS). The system is designed to monitor, detect, and prevent unauthorized or malicious network activity in real-time, ensuring better protection of data and services.
+
+2. Solution Overview
+
+ The open-source IDS/IPS solution selected for this project is Suricata. It is a high-performance, multi-threaded security tool that can act as both an Intrusion Detection System (IDS) and an Intrusion Prevention System (IPS). Suricata performs deep packet inspection, monitors real-time network traffic, and generates detailed logs and alerts whenever suspicious activity is detected.
+
+Reason for Choosing Suricata:
+
+  Suricata is a robust and community-supported solution with advanced detection capabilities. It supports multiple protocols, real-time monitoring, and integrates well with other security tools. Its flexibility and open-source nature make it suitable for both small and large network environments.
+
+
+3. Implementation Process
+
+3.1 System Preparation
+
+ The implementation was carried out on Ubuntu 22.04 LTS. The system was updated and required packages were installed using the following commands:
+
+              sudo apt update && sudo apt upgrade -y
+              sudo apt install suricata ufw -y
+
+
+These commands ensure that the latest security patches and dependencies are available before the installation.
+
+
+
+
+
+3.2 Firewall Configuration
+
+      A firewall was configured using UFW (Uncomplicated Firewall) to control incoming and outgoing network traffic.
+
+
+Commands used:
+
+               sudo ufw default deny incoming
+               sudo ufw default allow outgoing
+               sudo ufw allow ssh
+               sudo ufw enable
+
+
+Rationale:
+    This configuration blocks all incoming traffic except for essential services such as SSH, ensuring only authorized communication is allowed into the system.
+
+
+
+3.3 Suricata Installation and Configuration
+
+     After installation, the main configuration file of Suricata (/etc/suricata/suricata.yaml) was edited to specify the network interface to monitor. For example:
+
+af-packet:
+  - interface: eth0
+    cluster-id: 99
+    cluster-type: cluster_flow
+
+
+Once the configuration was complete, Suricata was started using the command:
+
+sudo suricata -c /etc/suricata/suricata.yaml -i eth0
+
+
+Rationale:
+This enables Suricata to actively inspect packets on the specified network interface, allowing it to detect any unusual or malicious traffic patterns.
+
+
+3.4 Rule Configuration
+
+  Suricata uses rule sets to identify threats. By default, community rules are stored in /etc/suricata/rules/. These rules were verified and updated as needed.
+Custom rules can also be added for specific threats or network conditions.
+
+Rationale:
+Keeping rule sets up to date ensures that the system can detect the latest known vulnerabilities and attack patterns effectively.
+
+3.5 Logging and Monitoring
+
+Suricata generates detailed logs stored in /var/log/suricata/.
+The most important file is eve.json, which records alerts, HTTP requests, DNS queries, and other network events.
+To view logs in real-time:
+
+tail -f /var/log/suricata/eve.json
+
+
+Rationale:
+Continuous monitoring of these logs helps administrators respond quickly to potential threats and maintain network visibility.
+
+4. Results
+
+After successful deployment, Suricata began monitoring all network traffic and generated alerts for any suspicious activities.
+The system effectively detected unauthorized network scans and other unusual traffic patterns.
+When combined with UFW, the overall security posture of the network was significantly improved.
+
+5. Conclusion
+
+The deployment of Suricata as an open-source IDS/IPS has strengthened the network’s security by providing real-time threat detection and prevention.
+With continuous monitoring, updated rule sets, and proper firewall configuration, the network can effectively defend against both internal and external cyber threats.
+This implementation demonstrates how open-source tools like Suricata can be used to achieve professional-grade security without commercial licensing costs.
